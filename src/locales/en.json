@@ -78,6 +78,7 @@
     "prevWeek": "Previous week",
     "nextWeek": "Next week",
     "thisWeek": "This week",
+    "train": "Train {{n}}",
     "setEntry": "+ Set",
     "captainColumnLabel": "Conductor",
     "firstMateColumnLabel": "VIP",

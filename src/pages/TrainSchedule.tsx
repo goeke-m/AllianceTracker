@@ -5,7 +5,8 @@ import { useTrainSchedule } from '../hooks/useTrainSchedule'
 import { useAuth } from '../hooks/useAuth'
 import { logError } from '../lib/errorLog'
 import { getActiveVsDateStr } from '../lib/vsDate'
-import type { TrainEntry } from '../lib/types'
+import { TRAIN_NUMBERS, captainSourceKey, entryKey, indexEntries } from '../lib/trainSchedule'
+import type { TrainNumber } from '../lib/types'
 
 const HOUR_OPTIONS = Array.from({ length: 24 }, (_, i) => i)
 
@@ -20,17 +21,6 @@ const DEFENDER_ROTATION = [
   'TriggerPull',
 ]
 
-// Captain source per day, in displayed card order (VS Day 1 … VS Rest Day)
-const CAPTAIN_SOURCE_KEYS = [
-  'schedule.sourceMvp',
-  'schedule.sourceCapture',
-  'schedule.sourceKills',
-  'schedule.sourceAboveAndBeyond',
-  'schedule.sourceAboveAndBeyond',
-  'schedule.sourceGoldTycoon',
-  'schedule.sourceAllianceRandom',
-] as const
-
 function formatDate(iso: string): string {
   const [y, m, d] = iso.split('-')
   return `${m}/${d}/${y.slice(2)}`
@@ -43,6 +33,7 @@ function getVsDayLabel(index: number, t: TFunction): string {
 
 interface EditState {
   date: string
+  train: TrainNumber
   existingId?: string
   conductorId: string
   vipId: string
@@ -62,15 +53,13 @@ export function TrainSchedule() {
 
   const todayStr = getActiveVsDateStr()
 
-  const entryByDate = new Map<string, TrainEntry>()
-  for (const e of entries) {
-    entryByDate.set(e.date, e)
-  }
+  const entryIndex = indexEntries(entries)
 
-  function openEdit(date: string) {
-    const existing = entryByDate.get(date)
+  function openEdit(date: string, train: TrainNumber) {
+    const existing = entryIndex.get(entryKey(date, train))
     setEditState({
       date,
+      train,
       existingId: existing?.id,
       conductorId: existing?.conductor ?? '',
       vipId: existing?.vip ?? '',
@@ -85,7 +74,7 @@ export function TrainSchedule() {
     setSaving(true)
     setSaveError(null)
     try {
-      await saveEntry(editState.date, editState.conductorId, editState.vipId, editState.notes, editState.boardingHour, editState.existingId)
+      await saveEntry(editState.date, editState.train, editState.conductorId, editState.vipId, editState.notes, editState.boardingHour, editState.existingId)
       setEditState(null)
     } catch (err) {
       setSaveError(err instanceof Error ? err.message : t('common.saveFailed'))
@@ -173,9 +162,7 @@ export function TrainSchedule() {
       ) : (
       <div className="space-y-2">
         {weekDates.map((date, index) => {
-          const entry = entryByDate.get(date)
           const isToday = date === todayStr
-          const captainSource = t(CAPTAIN_SOURCE_KEYS[index % 7])
 
           return (
             <div
@@ -183,51 +170,61 @@ export function TrainSchedule() {
               className={`bg-game-card border rounded-xl p-3 ${isToday ? 'border-game-primary' : 'border-game-accent'}`}
             >
               {/* Date header */}
-              <div className="flex items-center justify-between mb-2">
-                <div className="flex items-center gap-2">
-                  <span className="text-game-primary font-bold text-sm">{getVsDayLabel(index, t)}</span>
-                  {/* <span className="text-gray-300 text-sm">{formatDate(date)}</span> */}
-                  {isToday && (
-                    <span className="text-xs bg-game-primary text-game-dark font-bold px-1.5 py-0.5 rounded">
-                      {t('schedule.today')}
-                    </span>
-                  )}
-                </div>
-                {isAdmin && (
-                  <button
-                    onClick={() => openEdit(date)}
-                    className="text-xs text-game-standard border border-game-standard rounded px-2 py-0.5 hover:bg-game-standard hover:text-white transition-colors"
-                  >
-                    {entry ? t('common.edit') : t('schedule.setEntry')}
-                  </button>
+              <div className="flex items-center gap-2 mb-2">
+                <span className="text-game-primary font-bold text-sm">{getVsDayLabel(index, t)}</span>
+                {isToday && (
+                  <span className="text-xs bg-game-primary text-game-dark font-bold px-1.5 py-0.5 rounded">
+                    {t('schedule.today')}
+                  </span>
                 )}
               </div>
 
-              {/* Entry content */}
-              <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
-                <div>
-                  <span className="text-gray-500 text-xs uppercase tracking-wide">{t('schedule.captainColumnLabel')}</span>
-                  <p className="text-gray-400 text-xs italic">{captainSource}</p>
-                  {entry && <p className="text-white font-medium">{getMemberName(entry.conductor)}</p>}
-                </div>
-                <div>
-                  <span className="text-gray-500 text-xs uppercase tracking-wide">{t('schedule.firstMateColumnLabel')}</span>
-                  <p className="text-gray-400 text-xs italic">{t('schedule.sourceRotation')}</p>
-                  {entry && <p className="text-white font-medium">{getMemberName(entry.vip)}</p>}
-                </div>
-                {typeof entry?.boardingHour === 'number' && (
-                  <div className="col-span-2 mt-1">
-                    <span className="text-gray-300 text-xs">
-                      {t('schedule.boardingTimeDisplay', { time: `${String(entry.boardingHour).padStart(2, '0')}:00` })}
-                    </span>
-                  </div>
-                )}
-                {entry?.notes && (
-                  <div className="col-span-2 mt-1">
-                    <span className="text-gray-500 text-xs uppercase tracking-wide">{t('schedule.captainsLogLabel')}</span>
-                    <p className="text-gray-300 text-xs">{entry.notes}</p>
-                  </div>
-                )}
+              {/* One panel per train: side by side on desktop, stacked on mobile */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-0 md:divide-x md:divide-game-accent">
+                {TRAIN_NUMBERS.map(train => {
+                  const entry = entryIndex.get(entryKey(date, train))
+                  return (
+                    <div key={train} className={train === 2 ? 'md:pl-3 border-t border-game-accent pt-3 md:border-t-0 md:pt-0' : 'md:pr-3'}>
+                      <div className="flex items-center justify-between mb-1">
+                        <span className="text-gray-300 text-xs font-semibold uppercase tracking-wide">{t('schedule.train', { n: train })}</span>
+                        {isAdmin && (
+                          <button
+                            onClick={() => openEdit(date, train)}
+                            className="text-xs text-game-standard border border-game-standard rounded px-2 py-0.5 hover:bg-game-standard hover:text-white transition-colors"
+                          >
+                            {entry ? t('common.edit') : t('schedule.setEntry')}
+                          </button>
+                        )}
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
+                        <div>
+                          <span className="text-gray-500 text-xs uppercase tracking-wide">{t('schedule.captainColumnLabel')}</span>
+                          <p className="text-gray-400 text-xs italic">{t(captainSourceKey(train, index))}</p>
+                          {entry && <p className="text-white font-medium">{getMemberName(entry.conductor)}</p>}
+                        </div>
+                        <div>
+                          <span className="text-gray-500 text-xs uppercase tracking-wide">{t('schedule.firstMateColumnLabel')}</span>
+                          <p className="text-gray-400 text-xs italic">{t('schedule.sourceRotation')}</p>
+                          {entry && <p className="text-white font-medium">{getMemberName(entry.vip)}</p>}
+                        </div>
+                        {typeof entry?.boardingHour === 'number' && (
+                          <div className="col-span-2 mt-1">
+                            <span className="text-gray-300 text-xs">
+                              {t('schedule.boardingTimeDisplay', { time: `${String(entry.boardingHour).padStart(2, '0')}:00` })}
+                            </span>
+                          </div>
+                        )}
+                        {entry?.notes && (
+                          <div className="col-span-2 mt-1">
+                            <span className="text-gray-500 text-xs uppercase tracking-wide">{t('schedule.captainsLogLabel')}</span>
+                            <p className="text-gray-300 text-xs">{entry.notes}</p>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )
+                })}
               </div>
             </div>
           )
@@ -263,7 +260,7 @@ export function TrainSchedule() {
           <div className="bg-game-card border border-game-accent rounded-2xl w-full max-w-md p-5 space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="text-game-primary font-bold">
-                {getVsDayLabel(weekDates.indexOf(editState.date), t)} {formatDate(editState.date)}
+                {getVsDayLabel(weekDates.indexOf(editState.date), t)} {formatDate(editState.date)} · {t('schedule.train', { n: editState.train })}
               </h2>
               <button onClick={() => setEditState(null)} className="text-gray-400 hover:text-white text-xl leading-none">
                 ×

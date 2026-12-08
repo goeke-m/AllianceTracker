@@ -43,9 +43,12 @@ export interface MemberWithWAD {
   isStrategicCore: boolean;
 }
 
+export type TrainNumber = 1 | 2;
+
 export interface TrainEntry {
   id: string;
   date: string; // YYYY-MM-DD
+  train: TrainNumber; // which of the day's trains; legacy rows are 1
   conductor: string; // member id
   vip: string; // member id
   notes?: string;

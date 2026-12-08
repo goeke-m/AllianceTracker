@@ -2,7 +2,8 @@ import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { logError } from '../lib/errorLog'
 import { getWeekDates } from '../lib/vsDate'
-import type { Member, TrainEntry } from '../lib/types'
+import { mapTrainRow } from '../lib/trainSchedule'
+import type { Member, TrainEntry, TrainNumber } from '../lib/types'
 
 export function useTrainSchedule(weekOffset = 0) {
   const [members, setMembers] = useState<Member[]>([])
@@ -31,15 +32,7 @@ export function useTrainSchedule(weekOffset = 0) {
       if (membersError) throw membersError
       if (entriesError) throw entriesError
       setMembers((memberRecords ?? []) as Member[])
-      setEntries(
-        (entryRecords ?? []).map((e) => ({
-          ...(e as unknown as TrainEntry),
-          date: (e as unknown as Record<string, string>)['Date']?.slice(0, 10) ?? '',
-          conductor: (e as unknown as Record<string, string>)['Conductor'] ?? '',
-          vip: (e as unknown as Record<string, string>)['VIP'] ?? '',
-          boardingHour: (e as unknown as Record<string, number | null>)['boarding_hour'] ?? null,
-        }))
-      )
+      setEntries((entryRecords ?? []).map((e) => mapTrainRow(e as Record<string, unknown>)))
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load schedule')
       logError('useTrainSchedule.fetchData', err)
@@ -54,13 +47,14 @@ export function useTrainSchedule(weekOffset = 0) {
 
   async function saveEntry(
     date: string,
+    train: TrainNumber,
     conductorId: string,
     vipId: string,
     notes: string,
     boardingHour: number | null,
     existingId?: string
   ): Promise<void> {
-    const data = { Date: date, Conductor: conductorId || null, VIP: vipId || null, notes, boarding_hour: boardingHour }
+    const data = { Date: date, Conductor: conductorId || null, VIP: vipId || null, notes, boarding_hour: boardingHour, train }
     if (existingId) {
       const { error } = await supabase.from('train_schedule').update(data).eq('id', existingId)
       if (error) throw error
