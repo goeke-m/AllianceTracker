@@ -2,8 +2,8 @@ import { describe, it, expect } from 'vitest'
 import { mapTrainRow, entryKey, indexEntries, captainSourceKey } from './trainSchedule'
 import type { TrainEntry } from './types'
 
-function entry(id: string, date: string, train: 1 | 2): TrainEntry {
-  return { id, date, train, conductor: '', vip: '', boardingHour: null, created_at: '', updated_at: '' }
+function entry(id: string, date: string, train: 1 | 2, created_at = ''): TrainEntry {
+  return { id, date, train, conductor: '', vip: '', boardingHour: null, created_at, updated_at: '' }
 }
 
 describe('mapTrainRow', () => {
@@ -48,9 +48,18 @@ describe('indexEntries', () => {
     expect(idx.get(entryKey(d, 2))?.id).toBe('t2')
   })
 
-  it('keeps the first entry when a date+train is duplicated', () => {
-    const idx = indexEntries([entry('x', d, 1), entry('y', d, 1)])
-    expect(idx.get(entryKey(d, 1))?.id).toBe('x')
+  it('picks the newest duplicate for a date+train regardless of row order', () => {
+    const older = entry('old', d, 1, '2026-12-01T00:00:00Z')
+    const newer = entry('new', d, 1, '2026-12-02T00:00:00Z')
+    expect(indexEntries([older, newer]).get(entryKey(d, 1))?.id).toBe('new')
+    expect(indexEntries([newer, older]).get(entryKey(d, 1))?.id).toBe('new')
+  })
+
+  it('breaks created_at ties by id so the choice is stable', () => {
+    const a = entry('a', d, 1, '2026-12-01T00:00:00Z')
+    const b = entry('b', d, 1, '2026-12-01T00:00:00Z')
+    expect(indexEntries([a, b]).get(entryKey(d, 1))?.id).toBe('b')
+    expect(indexEntries([b, a]).get(entryKey(d, 1))?.id).toBe('b')
   })
 })
 

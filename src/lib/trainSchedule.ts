@@ -46,11 +46,19 @@ export function entryKey(date: string, train: TrainNumber): string {
   return `${date}#${train}`
 }
 
+// Legacy data can hold several rows for one date+train. Pick the newest
+// (created_at, then id) so the choice doesn't depend on DB row order.
+function isNewer(a: TrainEntry, b: TrainEntry): boolean {
+  if (a.created_at !== b.created_at) return a.created_at > b.created_at
+  return a.id > b.id
+}
+
 export function indexEntries(entries: TrainEntry[]): Map<string, TrainEntry> {
   const map = new Map<string, TrainEntry>()
   for (const e of entries) {
     const key = entryKey(e.date, e.train)
-    if (!map.has(key)) map.set(key, e)
+    const current = map.get(key)
+    if (!current || isNewer(e, current)) map.set(key, e)
   }
   return map
 }
