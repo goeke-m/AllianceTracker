@@ -10,7 +10,7 @@ The game now runs two trains a day. The Train Schedule page needs a second train
 - Each day has Train 1 and Train 2, each with its own Captain, First Mate, boarding time and Captain's Log.
 - Only admins can edit either train, as today.
 - Both trains are on the same page, and each train-day is its own card. Desktop shows a Train 1 column and a Train 2 column, with each day's two cards level. Mobile shows the full Train 1 week, then the full Train 2 week. (Revised 2026-12-08: the first version put both trains inside one day card.)
-- Train 2's per-day captain lines (MVP, Capture, Kills…) mirror Train 1's for now.
+- Train 2's per-day captain lines: Donations, Capture, Kills, Donations, Donations, Above & Beyond, Alliance Rotation (set 2026-12-08; initially mirrored Train 1).
 
 ## Non-goals
 - No new role names. Both trains use Captain / First Mate.

@@ -13,15 +13,14 @@ const CAPTAIN_SOURCE_KEYS = [
   'schedule.sourceAllianceRandom',
 ] as const
 
-// TODO: Train 2 sources TBD — mirrors Train 1 until decided
 const CAPTAIN_SOURCE_KEYS_TRAIN2 = [
-  'schedule.sourceMvp',
+  'schedule.sourceDonations',
   'schedule.sourceCapture',
   'schedule.sourceKills',
+  'schedule.sourceDonations',
+  'schedule.sourceDonations',
   'schedule.sourceAboveAndBeyond',
-  'schedule.sourceAboveAndBeyond',
-  'schedule.sourceGoldTycoon',
-  'schedule.sourceAllianceRandom',
+  'schedule.sourceAllianceRotation',
 ] as const
 
 export function captainSourceKey(train: TrainNumber, dayIndex: number): string {
