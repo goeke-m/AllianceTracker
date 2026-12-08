@@ -9,7 +9,7 @@ The game now runs two trains a day. The Train Schedule page needs a second train
 ## Goals
 - Each day has Train 1 and Train 2, each with its own Captain, First Mate, boarding time and Captain's Log.
 - Only admins can edit either train, as today.
-- Both trains are on the same page. Within each day card they sit side by side on desktop and stack on mobile.
+- Both trains are on the same page, and each train-day is its own card. Desktop shows a Train 1 column and a Train 2 column, with each day's two cards level. Mobile shows the full Train 1 week, then the full Train 2 week. (Revised 2026-12-08: the first version put both trains inside one day card.)
 - Train 2's per-day captain lines (MVP, Capture, Kills…) mirror Train 1's for now.
 
 ## Non-goals
@@ -25,20 +25,19 @@ The game now runs two trains a day. The Train Schedule page needs a second train
 ## Design
 - **Data:** migration adds `train smallint NOT NULL DEFAULT 1 CHECK (train IN (1, 2))` to `train_schedule`. Existing rows become Train 1. No unique constraint is added (there isn't one on date today, and existing data could have duplicates).
 - **Hook (`useTrainSchedule`):** maps `train` onto `TrainEntry`, and `saveEntry` takes and writes a `train` value.
-- **Page (`TrainSchedule.tsx`):** entries are looked up by `date + train`. Each day card keeps its VS-day header, then a `grid-cols-1 md:grid-cols-2` with one panel per train. Each panel has a "Train 1" / "Train 2" label, its own Edit/Set button (admins only), Captain + source line, First Mate + rotation, boarding time and log. The edit modal's title includes which train is being edited.
+- **Page (`TrainSchedule.tsx`):** entries are looked up by `date + train`. A single grid is one column on mobile, and on md+ it is `md:grid-cols-2 md:grid-flow-col md:grid-rows-[repeat(8,auto)]`. Each column holds a "Train N" heading and 7 day cards in the original card style (VS-day header, TODAY badge, admin-only Edit/Set button). Filling column by column keeps each day's cards on the same row on desktop, while the DOM order gives Train 1 then Train 2 on mobile. The edit modal title includes the train.
 - **Captain lines:** add `CAPTAIN_SOURCE_KEYS_TRAIN2`, set to the same keys as Train 1 for now, with a comment marking it as the place to change them later.
 - **i18n:** add `schedule.train` ("Train {{n}}") to en, es, ko and pt-BR.
 - **Member delete cleanup:** no change needed. Both cleanups already clear the member from every `train_schedule` row.
 
 ```
-Desktop                                   Mobile
-┌ VS Day 1  [TODAY] ───────────────────┐  ┌ VS Day 1 [TODAY] ────┐
-│ Train 1        [Edit]│ Train 2  [Set]│  │ Train 1       [Edit] │
-│ CAPTAIN  FIRST MATE  │ CAPTAIN  F.M. │  │ CAPTAIN   FIRST MATE │
-│ MVP      Rotation    │ MVP  Rotation │  │ ...                  │
-│ Bob      Ann         │               │  │ Train 2        [Set] │
-│ Boarding 14:00       │               │  │ ...                  │
-└──────────────────────────────────────┘  └──────────────────────┘
+Desktop                                     Mobile
+TRAIN 1                TRAIN 2              TRAIN 1
+┌ VS Day 1   [Edit] ┐   ┌ VS Day 1   [Edit] ┐  [VS Day 1] … [Rest Day]
+│ Alice / Bob       │   │ Carol / —         │  TRAIN 2
+└───────────────────┘   └───────────────────┘  [VS Day 1] … [Rest Day]
+┌ VS Day 2   [+Set] ┐   ┌ VS Day 2   [Edit] ┐
+└───────────────────┘   └───────────────────┘
 ```
 
 ## Left to the builder

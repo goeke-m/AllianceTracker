@@ -160,75 +160,76 @@ export function TrainSchedule() {
       ) : error ? (
         <p className="text-game-highlight text-sm">{error}</p>
       ) : (
-      <div className="space-y-2">
-        {weekDates.map((date, index) => {
-          const isToday = date === todayStr
+      // One column per train. On md+ the grid fills column-wise (heading + 7 days per
+      // column) so each day's two cards share a row and stay level; on mobile it's a
+      // single column in DOM order: all of Train 1, then all of Train 2.
+      <div className="grid grid-cols-1 gap-2 md:grid-cols-2 md:grid-flow-col md:grid-rows-[repeat(8,auto)] md:gap-x-4">
+        {TRAIN_NUMBERS.flatMap(train => [
+          <h2
+            key={`heading-${train}`}
+            className={`text-game-primary font-bold text-sm uppercase tracking-wide ${train === 2 ? 'mt-4 md:mt-0' : ''}`}
+          >
+            {t('schedule.train', { n: train })}
+          </h2>,
+          ...weekDates.map((date, index) => {
+            const entry = entryIndex.get(entryKey(date, train))
+            const isToday = date === todayStr
 
-          return (
-            <div
-              key={date}
-              className={`bg-game-card border rounded-xl p-3 ${isToday ? 'border-game-primary' : 'border-game-accent'}`}
-            >
-              {/* Date header */}
-              <div className="flex items-center gap-2 mb-2">
-                <span className="text-game-primary font-bold text-sm">{getVsDayLabel(index, t)}</span>
-                {isToday && (
-                  <span className="text-xs bg-game-primary text-game-dark font-bold px-1.5 py-0.5 rounded">
-                    {t('schedule.today')}
-                  </span>
-                )}
-              </div>
+            return (
+              <div
+                key={`${train}-${date}`}
+                className={`bg-game-card border rounded-xl p-3 ${isToday ? 'border-game-primary' : 'border-game-accent'}`}
+              >
+                {/* Date header */}
+                <div className="flex items-center justify-between mb-2">
+                  <div className="flex items-center gap-2">
+                    <span className="text-game-primary font-bold text-sm">{getVsDayLabel(index, t)}</span>
+                    {isToday && (
+                      <span className="text-xs bg-game-primary text-game-dark font-bold px-1.5 py-0.5 rounded">
+                        {t('schedule.today')}
+                      </span>
+                    )}
+                  </div>
+                  {isAdmin && (
+                    <button
+                      onClick={() => openEdit(date, train)}
+                      className="text-xs text-game-standard border border-game-standard rounded px-2 py-0.5 hover:bg-game-standard hover:text-white transition-colors"
+                    >
+                      {entry ? t('common.edit') : t('schedule.setEntry')}
+                    </button>
+                  )}
+                </div>
 
-              {/* One panel per train: side by side on desktop, stacked on mobile */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-0 md:divide-x md:divide-game-accent">
-                {TRAIN_NUMBERS.map(train => {
-                  const entry = entryIndex.get(entryKey(date, train))
-                  return (
-                    <div key={train} className={train === 2 ? 'md:pl-3 border-t border-game-accent pt-3 md:border-t-0 md:pt-0' : 'md:pr-3'}>
-                      <div className="flex items-center justify-between mb-1">
-                        <span className="text-gray-300 text-xs font-semibold uppercase tracking-wide">{t('schedule.train', { n: train })}</span>
-                        {isAdmin && (
-                          <button
-                            onClick={() => openEdit(date, train)}
-                            className="text-xs text-game-standard border border-game-standard rounded px-2 py-0.5 hover:bg-game-standard hover:text-white transition-colors"
-                          >
-                            {entry ? t('common.edit') : t('schedule.setEntry')}
-                          </button>
-                        )}
-                      </div>
-
-                      <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
-                        <div>
-                          <span className="text-gray-500 text-xs uppercase tracking-wide">{t('schedule.captainColumnLabel')}</span>
-                          <p className="text-gray-400 text-xs italic">{t(captainSourceKey(train, index))}</p>
-                          {entry && <p className="text-white font-medium">{getMemberName(entry.conductor)}</p>}
-                        </div>
-                        <div>
-                          <span className="text-gray-500 text-xs uppercase tracking-wide">{t('schedule.firstMateColumnLabel')}</span>
-                          <p className="text-gray-400 text-xs italic">{t('schedule.sourceRotation')}</p>
-                          {entry && <p className="text-white font-medium">{getMemberName(entry.vip)}</p>}
-                        </div>
-                        {typeof entry?.boardingHour === 'number' && (
-                          <div className="col-span-2 mt-1">
-                            <span className="text-gray-300 text-xs">
-                              {t('schedule.boardingTimeDisplay', { time: `${String(entry.boardingHour).padStart(2, '0')}:00` })}
-                            </span>
-                          </div>
-                        )}
-                        {entry?.notes && (
-                          <div className="col-span-2 mt-1">
-                            <span className="text-gray-500 text-xs uppercase tracking-wide">{t('schedule.captainsLogLabel')}</span>
-                            <p className="text-gray-300 text-xs">{entry.notes}</p>
-                          </div>
-                        )}
-                      </div>
+                {/* Entry content */}
+                <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
+                  <div>
+                    <span className="text-gray-500 text-xs uppercase tracking-wide">{t('schedule.captainColumnLabel')}</span>
+                    <p className="text-gray-400 text-xs italic">{t(captainSourceKey(train, index))}</p>
+                    {entry && <p className="text-white font-medium">{getMemberName(entry.conductor)}</p>}
+                  </div>
+                  <div>
+                    <span className="text-gray-500 text-xs uppercase tracking-wide">{t('schedule.firstMateColumnLabel')}</span>
+                    <p className="text-gray-400 text-xs italic">{t('schedule.sourceRotation')}</p>
+                    {entry && <p className="text-white font-medium">{getMemberName(entry.vip)}</p>}
+                  </div>
+                  {typeof entry?.boardingHour === 'number' && (
+                    <div className="col-span-2 mt-1">
+                      <span className="text-gray-300 text-xs">
+                        {t('schedule.boardingTimeDisplay', { time: `${String(entry.boardingHour).padStart(2, '0')}:00` })}
+                      </span>
                     </div>
-                  )
-                })}
+                  )}
+                  {entry?.notes && (
+                    <div className="col-span-2 mt-1">
+                      <span className="text-gray-500 text-xs uppercase tracking-wide">{t('schedule.captainsLogLabel')}</span>
+                      <p className="text-gray-300 text-xs">{entry.notes}</p>
+                    </div>
+                  )}
+                </div>
               </div>
-            </div>
-          )
-        })}
+            )
+          }),
+        ])}
       </div>
       )}
 
