@@ -68,10 +68,30 @@ describe('captainSourceKey', () => {
     expect(captainSourceKey(1, 0)).toBe('schedule.sourceMvp')
   })
 
-  it('mirrors Train 1 for Train 2, including the rest day', () => {
+  it('uses the Train 2 sources by VS day, wrapping each week', () => {
+    const expected = [
+      'schedule.sourceDonations',
+      'schedule.sourceCapture',
+      'schedule.sourceKills',
+      'schedule.sourceDonations',
+      'schedule.sourceDonations',
+      'schedule.sourceAboveAndBeyond',
+      'schedule.sourceAllianceRotation',
+    ]
     for (let i = 0; i < 14; i++) {
-      expect(captainSourceKey(2, i)).toBe(captainSourceKey(1, i))
+      expect(captainSourceKey(2, i)).toBe(expected[i % 7])
     }
-    expect(captainSourceKey(2, 6)).toBe('schedule.sourceAllianceRandom')
+  })
+
+  it('leaves Train 1 sources unchanged', () => {
+    expect([0, 1, 2, 3, 4, 5, 6].map(i => captainSourceKey(1, i))).toEqual([
+      'schedule.sourceMvp',
+      'schedule.sourceCapture',
+      'schedule.sourceKills',
+      'schedule.sourceAboveAndBeyond',
+      'schedule.sourceAboveAndBeyond',
+      'schedule.sourceGoldTycoon',
+      'schedule.sourceAllianceRandom',
+    ])
   })
 })

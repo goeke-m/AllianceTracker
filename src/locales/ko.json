@@ -71,6 +71,8 @@
     "sourceAboveAndBeyond": "헌신상",
     "sourceGoldTycoon": "골드 재벌",
     "sourceAllianceRandom": "연맹 랜덤",
+    "sourceDonations": "기부",
+    "sourceAllianceRotation": "연맹 순환",
     "title": "훈련 일정",
     "defenderRotationTitleAttr": "방어자 순환 목록 보기",
     "defenderRotationLabel": "방어자",

@@ -12,13 +12,19 @@ const HOUR_OPTIONS = Array.from({ length: 24 }, (_, i) => i)
 
 const DEFENDER_ROTATION = [
   'Tricky100original',
-  'BaconALcH3MiST',
   'Gilletparballes',
+  'Initals DWB',
   'Gigiyy',
-  'Ares',
-  '가이아Gaiavoid',
+  'BaconALcH3MiST',
   'Ruthless Cajun',
+  '가이아Gaiavoid',
+  'Ares',
   'TriggerPull',
+  '순금이 FOREVER',
+  'slowLemon 레몬',
+  'Rømy',
+  'S3nt1nel',
+  'Killshòt',
 ]
 
 function formatDate(iso: string): string {

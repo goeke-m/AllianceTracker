@@ -71,6 +71,8 @@
     "sourceAboveAndBeyond": "Above & Beyond",
     "sourceGoldTycoon": "Gold Tycoon",
     "sourceAllianceRandom": "Alliance Random",
+    "sourceDonations": "Donations",
+    "sourceAllianceRotation": "Alliance Rotation",
     "title": "Train Schedule",
     "defenderRotationTitleAttr": "View defender rotation",
     "defenderRotationLabel": "Defenders",
