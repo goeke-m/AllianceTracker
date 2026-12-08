@@ -5,6 +5,7 @@ import { useTrainSchedule } from '../hooks/useTrainSchedule'
 import { useAuth } from '../hooks/useAuth'
 import { logError } from '../lib/errorLog'
 import { getActiveVsDateStr } from '../lib/vsDate'
+import { captainSourceKey } from '../lib/trainSchedule'
 import type { TrainEntry } from '../lib/types'
 
 const HOUR_OPTIONS = Array.from({ length: 24 }, (_, i) => i)
@@ -19,17 +20,6 @@ const DEFENDER_ROTATION = [
   'Ruthless Cajun',
   'TriggerPull',
 ]
-
-// Captain source per day, in displayed card order (VS Day 1 … VS Rest Day)
-const CAPTAIN_SOURCE_KEYS = [
-  'schedule.sourceMvp',
-  'schedule.sourceCapture',
-  'schedule.sourceKills',
-  'schedule.sourceAboveAndBeyond',
-  'schedule.sourceAboveAndBeyond',
-  'schedule.sourceGoldTycoon',
-  'schedule.sourceAllianceRandom',
-] as const
 
 function formatDate(iso: string): string {
   const [y, m, d] = iso.split('-')
@@ -85,7 +75,7 @@ export function TrainSchedule() {
     setSaving(true)
     setSaveError(null)
     try {
-      await saveEntry(editState.date, editState.conductorId, editState.vipId, editState.notes, editState.boardingHour, editState.existingId)
+      await saveEntry(editState.date, 1, editState.conductorId, editState.vipId, editState.notes, editState.boardingHour, editState.existingId)
       setEditState(null)
     } catch (err) {
       setSaveError(err instanceof Error ? err.message : t('common.saveFailed'))
@@ -175,7 +165,7 @@ export function TrainSchedule() {
         {weekDates.map((date, index) => {
           const entry = entryByDate.get(date)
           const isToday = date === todayStr
-          const captainSource = t(CAPTAIN_SOURCE_KEYS[index % 7])
+          const captainSource = t(captainSourceKey(1, index))
 
           return (
             <div
