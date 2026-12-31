@@ -64,34 +64,26 @@ describe('indexEntries', () => {
 })
 
 describe('captainSourceKey', () => {
-  it('returns Train 1 sources by VS day', () => {
-    expect(captainSourceKey(1, 0)).toBe('schedule.sourceMvp')
-  })
+  const rest = [
+    'schedule.sourceDesertBattlefieldMvp',
+    'schedule.sourceDonations',
+    'schedule.sourceAboveAndBeyond',
+    'schedule.sourceAboveAndBeyond',
+    'schedule.sourceAllianceRotation',
+    'schedule.sourceAllianceRotation',
+  ]
 
-  it('uses the Train 2 sources by VS day, wrapping each week', () => {
-    const expected = [
-      'schedule.sourceDonations',
-      'schedule.sourceCapture',
-      'schedule.sourceKills',
-      'schedule.sourceDonations',
-      'schedule.sourceDonations',
-      'schedule.sourceAboveAndBeyond',
-      'schedule.sourceAllianceRotation',
-    ]
+  it('uses the Train 1 sources by VS day, wrapping each week', () => {
+    const expected = ['schedule.sourceMvp', ...rest]
     for (let i = 0; i < 14; i++) {
-      expect(captainSourceKey(2, i)).toBe(expected[i % 7])
+      expect(captainSourceKey(1, i)).toBe(expected[i % 7])
     }
   })
 
-  it('leaves Train 1 sources unchanged', () => {
-    expect([0, 1, 2, 3, 4, 5, 6].map(i => captainSourceKey(1, i))).toEqual([
-      'schedule.sourceMvp',
-      'schedule.sourceCapture',
-      'schedule.sourceKills',
-      'schedule.sourceAboveAndBeyond',
-      'schedule.sourceAboveAndBeyond',
-      'schedule.sourceGoldTycoon',
-      'schedule.sourceAllianceRandom',
-    ])
+  it('uses the Train 2 sources by VS day, wrapping each week', () => {
+    const expected = ['schedule.sourceKills', ...rest]
+    for (let i = 0; i < 14; i++) {
+      expect(captainSourceKey(2, i)).toBe(expected[i % 7])
+    }
   })
 })

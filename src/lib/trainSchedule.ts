@@ -5,21 +5,21 @@ export const TRAIN_NUMBERS: readonly TrainNumber[] = [1, 2]
 // Captain source per day, in displayed card order (VS Day 1 … VS Rest Day)
 const CAPTAIN_SOURCE_KEYS = [
   'schedule.sourceMvp',
-  'schedule.sourceCapture',
-  'schedule.sourceKills',
+  'schedule.sourceDesertBattlefieldMvp',
+  'schedule.sourceDonations',
   'schedule.sourceAboveAndBeyond',
   'schedule.sourceAboveAndBeyond',
-  'schedule.sourceGoldTycoon',
-  'schedule.sourceAllianceRandom',
+  'schedule.sourceAllianceRotation',
+  'schedule.sourceAllianceRotation',
 ] as const
 
 const CAPTAIN_SOURCE_KEYS_TRAIN2 = [
-  'schedule.sourceDonations',
-  'schedule.sourceCapture',
   'schedule.sourceKills',
-  'schedule.sourceDonations',
+  'schedule.sourceDesertBattlefieldMvp',
   'schedule.sourceDonations',
   'schedule.sourceAboveAndBeyond',
+  'schedule.sourceAboveAndBeyond',
+  'schedule.sourceAllianceRotation',
   'schedule.sourceAllianceRotation',
 ] as const
 
