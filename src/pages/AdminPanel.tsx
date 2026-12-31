@@ -42,7 +42,7 @@ export function AdminPanel() {
       {!loading && !error && (
         <>
           <div className="flex gap-1 border-b border-game-accent">
-            {(['members', 'demerits', 'vs points', 'season'] as AdminTab[])
+            {(['members', 'season'] as AdminTab[]) // 'demerits', 'vs points' hidden for now
               .concat(user?.id === OWNER_USER_ID ? ['errors'] : [])
               .map((tabId) => (
                 <button
@@ -60,8 +60,8 @@ export function AdminPanel() {
           </div>
 
           {tab === 'members' && <MemberManager members={members} onRefresh={refresh} syncUserId={user?.id} />}
-          {tab === 'demerits' && <DemeritManager members={members} />}
-          {tab === 'vs points' && <VsPointManager members={members} />}
+          {/* {tab === 'demerits' && <DemeritManager members={members} />} */}
+          {/* {tab === 'vs points' && <VsPointManager members={members} />} */}
           {tab === 'season' && <SeasonStatsManager members={members} />}
           {tab === 'errors' && user?.id === OWNER_USER_ID && <ErrorLogManager />}
         </>
