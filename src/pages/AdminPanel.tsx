@@ -60,8 +60,8 @@ export function AdminPanel() {
           </div>
 
           {tab === 'members' && <MemberManager members={members} onRefresh={refresh} syncUserId={user?.id} />}
-          {tab === 'demerits' && <DemeritManager members={members} />}
-          {tab === 'vs points' && <VsPointManager members={members} />}
+          {/* {tab === 'demerits' && <DemeritManager members={members} />} */}
+          {/* {tab === 'vs points' && <VsPointManager members={members} />} */}
           {tab === 'season' && <SeasonStatsManager members={members} />}
           {tab === 'errors' && user?.id === OWNER_USER_ID && <ErrorLogManager />}
         </>
