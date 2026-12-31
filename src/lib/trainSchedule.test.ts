@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { mapTrainRow, entryKey, indexEntries, captainSourceKey } from './trainSchedule'
+import { mapTrainRow, entryKey, indexEntries, captainSourceKey, mapDefenderRow, defenderKey, indexDefenders } from './trainSchedule'
 import type { TrainEntry } from './types'
 
 function entry(id: string, date: string, train: 1 | 2, created_at = ''): TrainEntry {
@@ -93,5 +93,27 @@ describe('captainSourceKey', () => {
       'schedule.sourceGoldTycoon',
       'schedule.sourceAllianceRandom',
     ])
+  })
+})
+
+describe('mapDefenderRow', () => {
+  it('maps DB columns onto TrainDefender', () => {
+    expect(mapDefenderRow({ day_index: 3, train: 2, member_id: 'm1' })).toEqual({ dayIndex: 3, train: 2, memberId: 'm1' })
+  })
+
+  it('treats an unknown train as Train 1', () => {
+    expect(mapDefenderRow({ day_index: 0, train: null, member_id: 'm1' }).train).toBe(1)
+  })
+})
+
+describe('indexDefenders', () => {
+  it('keys each defender by day and train', () => {
+    const index = indexDefenders([
+      { dayIndex: 0, train: 1, memberId: 'a' },
+      { dayIndex: 0, train: 2, memberId: 'b' },
+    ])
+    expect(index.get(defenderKey(0, 1))?.memberId).toBe('a')
+    expect(index.get(defenderKey(0, 2))?.memberId).toBe('b')
+    expect(index.get(defenderKey(1, 1))).toBeUndefined()
   })
 })

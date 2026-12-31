@@ -1,4 +1,4 @@
-import type { TrainEntry, TrainNumber } from './types'
+import type { TrainDefender, TrainEntry, TrainNumber } from './types'
 
 export const TRAIN_NUMBERS: readonly TrainNumber[] = [1, 2]
 
@@ -60,4 +60,20 @@ export function indexEntries(entries: TrainEntry[]): Map<string, TrainEntry> {
     if (!current || isNewer(e, current)) map.set(key, e)
   }
   return map
+}
+
+export function defenderKey(dayIndex: number, train: TrainNumber): string {
+  return `${dayIndex}#${train}`
+}
+
+export function mapDefenderRow(row: Record<string, unknown>): TrainDefender {
+  return {
+    dayIndex: typeof row.day_index === 'number' ? row.day_index : 0,
+    train: row.train === 2 ? 2 : 1,
+    memberId: typeof row.member_id === 'string' ? row.member_id : '',
+  }
+}
+
+export function indexDefenders(defenders: TrainDefender[]): Map<string, TrainDefender> {
+  return new Map(defenders.map(d => [defenderKey(d.dayIndex, d.train), d]))
 }

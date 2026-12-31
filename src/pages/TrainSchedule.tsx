@@ -5,27 +5,10 @@ import { useTrainSchedule } from '../hooks/useTrainSchedule'
 import { useAuth } from '../hooks/useAuth'
 import { logError } from '../lib/errorLog'
 import { getActiveVsDateStr } from '../lib/vsDate'
-import { TRAIN_NUMBERS, captainSourceKey, entryKey, indexEntries } from '../lib/trainSchedule'
+import { TRAIN_NUMBERS, captainSourceKey, defenderKey, entryKey, indexDefenders, indexEntries } from '../lib/trainSchedule'
 import type { TrainNumber } from '../lib/types'
 
 const HOUR_OPTIONS = Array.from({ length: 24 }, (_, i) => i)
-
-const DEFENDER_ROTATION = [
-  'Tricky100original',
-  'Gilletparballes',
-  'Initals DWB',
-  'Gigiyy',
-  'BaconALcH3MiST',
-  'Ruthless Cajun',
-  '가이아Gaiavoid',
-  'Ares',
-  'TriggerPull',
-  '순금이 FOREVER',
-  'slowLemon 레몬',
-  'Rømy',
-  'S3nt1nel',
-  'Killshòt',
-]
 
 function formatDate(iso: string): string {
   const [y, m, d] = iso.split('-')
@@ -51,15 +34,21 @@ export function TrainSchedule() {
   const { t } = useTranslation()
   const { isAdmin } = useAuth()
   const [weekOffset, setWeekOffset] = useState(0)
-  const { members, entries, weekDates, loading, error, saveEntry, deleteEntry } = useTrainSchedule(weekOffset)
+  const { members, entries, defenders, weekDates, loading, error, saveEntry, deleteEntry, saveDefender, fillDefenders } =
+    useTrainSchedule(weekOffset)
   const [editState, setEditState] = useState<EditState | null>(null)
   const [showRotationInfo, setShowRotationInfo] = useState(false)
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
+  const [defenderError, setDefenderError] = useState<string | null>(null)
+  const [savingDefender, setSavingDefender] = useState<string | null>(null)
+  const [filling, setFilling] = useState(false)
+  const [fillMessage, setFillMessage] = useState<{ weekOffset: number; text: string } | null>(null)
 
   const todayStr = getActiveVsDateStr()
 
   const entryIndex = indexEntries(entries)
+  const defenderIndex = indexDefenders(defenders)
 
   function openEdit(date: string, train: TrainNumber) {
     const existing = entryIndex.get(entryKey(date, train))
@@ -101,6 +90,34 @@ export function TrainSchedule() {
       logError('TrainSchedule.handleDelete', err)
     } finally {
       setSaving(false)
+    }
+  }
+
+  async function handleDefenderChange(dayIndex: number, train: TrainNumber, memberId: string) {
+    const key = defenderKey(dayIndex, train)
+    setSavingDefender(key)
+    setDefenderError(null)
+    try {
+      await saveDefender(dayIndex, train, memberId)
+    } catch (err) {
+      setDefenderError(err instanceof Error ? err.message : t('common.saveFailed'))
+      logError('TrainSchedule.handleDefenderChange', err)
+    } finally {
+      setSavingDefender(null)
+    }
+  }
+
+  async function handleFillDefenders() {
+    setFilling(true)
+    setFillMessage(null)
+    try {
+      const count = await fillDefenders()
+      setFillMessage({ weekOffset, text: t('schedule.fillDefendersResult', { count }) })
+    } catch (err) {
+      setFillMessage({ weekOffset, text: err instanceof Error ? err.message : t('common.saveFailed') })
+      logError('TrainSchedule.handleFillDefenders', err)
+    } finally {
+      setFilling(false)
     }
   }
 
@@ -148,16 +165,30 @@ export function TrainSchedule() {
             ›
           </button>
         </div>
-        {weekOffset !== 0 && (
-          <button
-            type="button"
-            onClick={() => setWeekOffset(0)}
-            className="text-xs text-game-standard border border-game-standard rounded px-2 py-0.5 hover:bg-game-standard hover:text-white transition-colors"
-          >
-            {t('schedule.thisWeek')}
-          </button>
-        )}
+        <div className="flex items-center gap-2">
+          {weekOffset !== 0 && (
+            <button
+              type="button"
+              onClick={() => setWeekOffset(0)}
+              className="text-xs text-game-standard border border-game-standard rounded px-2 py-0.5 hover:bg-game-standard hover:text-white transition-colors"
+            >
+              {t('schedule.thisWeek')}
+            </button>
+          )}
+          {isAdmin && (
+            <button
+              type="button"
+              onClick={handleFillDefenders}
+              disabled={filling || loading}
+              title={t('schedule.fillDefendersTitleAttr')}
+              className="text-xs text-game-standard border border-game-standard rounded px-2 py-0.5 hover:bg-game-standard hover:text-white transition-colors disabled:opacity-50"
+            >
+              {filling ? t('common.saving') : t('schedule.fillDefenders')}
+            </button>
+          )}
+        </div>
       </div>
+      {fillMessage?.weekOffset === weekOffset && <p className="text-gray-300 text-xs mb-2">{fillMessage.text}</p>}
 
       {loading ? (
         <div className="flex items-center justify-center min-h-[50vh]">
@@ -239,24 +270,59 @@ export function TrainSchedule() {
       </div>
       )}
 
-      {/* Defender rotation info modal */}
+      {/* Defender assignments modal */}
       {showRotationInfo && (
         <div className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
-          <div className="bg-game-card border border-game-accent rounded-2xl w-full max-w-xs p-5 space-y-3">
+          <div className="bg-game-card border border-game-accent rounded-2xl w-full max-w-md p-5 space-y-3 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between">
               <h2 className="text-game-primary font-bold">{t('schedule.defenderRotationLabel')}</h2>
-              <button onClick={() => setShowRotationInfo(false)} className="text-gray-400 hover:text-white text-xl leading-none">
+              <button
+                onClick={() => {
+                  setShowRotationInfo(false)
+                  setDefenderError(null)
+                }}
+                className="text-gray-400 hover:text-white text-xl leading-none"
+              >
                 ×
               </button>
             </div>
-            <ol className="space-y-1">
-              {DEFENDER_ROTATION.map((name, i) => (
-                <li key={name} className="flex items-center gap-2 text-sm">
-                  <span className="text-game-primary font-bold w-5 text-right shrink-0">{i + 1}.</span>
-                  <span className="text-white">{name}</span>
-                </li>
+            <p className="text-gray-400 text-xs">{t('schedule.defendersHint')}</p>
+            <div className="grid grid-cols-[auto_1fr_1fr] gap-x-2 gap-y-2 items-center text-sm">
+              <span />
+              {TRAIN_NUMBERS.map(train => (
+                <span key={train} className="text-game-primary font-bold text-xs uppercase tracking-wide">
+                  {t('schedule.train', { n: train })}
+                </span>
               ))}
-            </ol>
+              {Array.from({ length: 7 }, (_, dayIndex) => [
+                <span key={`label-${dayIndex}`} className="text-gray-300 text-xs whitespace-nowrap">
+                  {getVsDayLabel(dayIndex, t)}
+                </span>,
+                ...TRAIN_NUMBERS.map(train => {
+                  const key = defenderKey(dayIndex, train)
+                  const memberId = defenderIndex.get(key)?.memberId ?? ''
+                  return isAdmin ? (
+                    <select
+                      key={key}
+                      value={memberId}
+                      disabled={savingDefender === key}
+                      onChange={e => handleDefenderChange(dayIndex, train, e.target.value)}
+                      className="w-full min-w-0 bg-game-dark border border-game-accent rounded-lg px-2 py-1 text-white text-xs disabled:opacity-50"
+                    >
+                      <option value="">{t('schedule.defenderUnassigned')}</option>
+                      {members.map(m => (
+                        <option key={m.id} value={m.id}>{m.name}</option>
+                      ))}
+                    </select>
+                  ) : (
+                    <span key={key} className="text-white truncate">
+                      {memberId ? getMemberName(memberId) : '—'}
+                    </span>
+                  )
+                }),
+              ])}
+            </div>
+            {defenderError && <p className="text-game-highlight text-sm">{defenderError}</p>}
           </div>
         </div>
       )}

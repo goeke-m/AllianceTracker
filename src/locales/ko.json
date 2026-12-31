@@ -88,7 +88,12 @@
     "notesPlaceholder": "예: R4/VS 전날",
     "boardingTimeLabel": "탑승 시간",
     "boardingTimeUnsetOption": "시간 미설정",
-    "boardingTimeDisplay": "탑승: {{time}} (서버 시간)"
+    "boardingTimeDisplay": "탑승: {{time}} (서버 시간)",
+    "defendersHint": "매주 금요일, 이 수비수들이 다음 주 VIP 자리에 자동으로 배정됩니다. 수동으로 지정한 자리는 유지됩니다.",
+    "defenderUnassigned": "— 미배정 —",
+    "fillDefenders": "수비수 배정",
+    "fillDefendersTitleAttr": "이번 주 빈 VIP 자리를 수비수 배정으로 채우기",
+    "fillDefendersResult_other": "수비수 자리 {{count}}개 배정됨"
   },
   "map": {
     "loadingMap": "지도 불러오는 중...",

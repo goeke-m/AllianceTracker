@@ -88,7 +88,13 @@
     "notesPlaceholder": "e.g. R4/VS Previous Day",
     "boardingTimeLabel": "Boarding Time",
     "boardingTimeUnsetOption": "No time set",
-    "boardingTimeDisplay": "Boards: {{time}} (Server Time)"
+    "boardingTimeDisplay": "Boards: {{time}} (Server Time)",
+    "defendersHint": "Each Friday these defenders are filled into next week's VIP slots. Slots already set by hand are kept.",
+    "defenderUnassigned": "— Unassigned —",
+    "fillDefenders": "Fill defenders",
+    "fillDefendersTitleAttr": "Fill this week's empty VIP slots from the defender assignments",
+    "fillDefendersResult_one": "Filled {{count}} defender slot",
+    "fillDefendersResult_other": "Filled {{count}} defender slots"
   },
   "map": {
     "loadingMap": "Loading map...",
