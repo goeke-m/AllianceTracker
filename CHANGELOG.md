@@ -2,6 +2,11 @@
 
 All notable changes to WPNZ Tracker (formerly OPNz Tracker) are documented here.
 
+## 2026-12-31
+
+### Added
+- **Train Defender Assignments** — Admins assign a fixed defender (VIP) to each day and train in the Defenders modal on the Train Schedule, replacing the hard-coded rotation list. Every Friday (14:00 UTC) a pg_cron job fills next week's empty VIP slots from these assignments; slots already set by hand are kept. A "Fill defenders" button runs the same fill for the week being viewed.
+
 ## 2026-11-25
 
 ### Added

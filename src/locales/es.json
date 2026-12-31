@@ -88,7 +88,13 @@
     "notesPlaceholder": "ej. R4/VS día anterior",
     "boardingTimeLabel": "Hora de Abordaje",
     "boardingTimeUnsetOption": "Sin hora definida",
-    "boardingTimeDisplay": "Aborda: {{time}} (Hora del Servidor)"
+    "boardingTimeDisplay": "Aborda: {{time}} (Hora del Servidor)",
+    "defendersHint": "Cada viernes estos defensores se asignan a los puestos VIP de la próxima semana. Los puestos ya asignados manualmente se mantienen.",
+    "defenderUnassigned": "— Sin asignar —",
+    "fillDefenders": "Asignar defensores",
+    "fillDefendersTitleAttr": "Rellenar los puestos VIP vacíos de esta semana con los defensores asignados",
+    "fillDefendersResult_one": "Se asignó {{count}} puesto de defensor",
+    "fillDefendersResult_other": "Se asignaron {{count}} puestos de defensor"
   },
   "map": {
     "loadingMap": "Cargando mapa...",

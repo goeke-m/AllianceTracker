@@ -88,7 +88,13 @@
     "notesPlaceholder": "ex.: R4/VS dia anterior",
     "boardingTimeLabel": "Horário de Embarque",
     "boardingTimeUnsetOption": "Sem horário definido",
-    "boardingTimeDisplay": "Embarque: {{time}} (Horário do Servidor)"
+    "boardingTimeDisplay": "Embarque: {{time}} (Horário do Servidor)",
+    "defendersHint": "Toda sexta-feira estes defensores são colocados nas vagas VIP da próxima semana. Vagas já definidas manualmente são mantidas.",
+    "defenderUnassigned": "— Não atribuído —",
+    "fillDefenders": "Preencher defensores",
+    "fillDefendersTitleAttr": "Preencher as vagas VIP vazias desta semana com os defensores atribuídos",
+    "fillDefendersResult_one": "{{count}} vaga de defensor preenchida",
+    "fillDefendersResult_other": "{{count}} vagas de defensor preenchidas"
   },
   "map": {
     "loadingMap": "Carregando mapa...",

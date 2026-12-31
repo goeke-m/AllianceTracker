@@ -57,6 +57,13 @@ export interface TrainEntry {
   updated_at: string;
 }
 
+// Fixed defender (VIP) slot: dayIndex 0 = Sunday / VS Day 1 … 6 = Rest Day
+export interface TrainDefender {
+  dayIndex: number;
+  train: TrainNumber;
+  memberId: string;
+}
+
 export interface OotoEntry {
   id: string;
   member_id: string;
