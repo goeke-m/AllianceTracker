@@ -8,6 +8,7 @@ dist-ssr
 
 # Superpowers brainstorming sessions
 .superpowers/
+docs/superpowers/
 
 # Supabase local dev state
 supabase/.branches
