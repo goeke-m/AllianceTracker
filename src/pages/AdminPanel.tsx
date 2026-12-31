@@ -42,7 +42,7 @@ export function AdminPanel() {
       {!loading && !error && (
         <>
           <div className="flex gap-1 border-b border-game-accent">
-            {(['members', 'demerits', 'vs points', 'season'] as AdminTab[])
+            {(['members', 'season'] as AdminTab[]) // 'demerits', 'vs points' hidden for now
               .concat(user?.id === OWNER_USER_ID ? ['errors'] : [])
               .map((tabId) => (
                 <button
